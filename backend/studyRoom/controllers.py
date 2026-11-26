@@ -366,7 +366,7 @@ def leaveRoom(data, authorization):
 
         return {
             "message": "Left room successfully",
-            "success": False
+            "success": True
         }
 
     except Exception as error:
@@ -377,7 +377,7 @@ def leaveRoom(data, authorization):
 
         return {
             "message": "Unable to leave this room", 
-            "success": True
+            "success": false
         }
 
     finally: 

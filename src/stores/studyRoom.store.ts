@@ -192,6 +192,9 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
+        body: JSON.stringify({
+          invite_code,
+        }),
       });
 
       const data = await response.json();
@@ -217,7 +220,8 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
       return false;
     }
   },
-  leaveRoom: async () => {
+
+  leaveRoom: async (room_id) => {
     set({ leaveRoomError: null, leaveRoomLoading: true });
 
     const token = localStorage.getItem("token");
@@ -232,25 +236,34 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
     }
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/room/delete-room", {
+      const response = await fetch("http://127.0.0.1:8000/room/leave-room", {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
+        body: JSON.stringify({
+          room_id,
+        }),
       });
 
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        set({ leaveRoomError: data.message, leaveRoomLoading: false });
+        set({
+          leaveRoomError: data.message || "Unable to leave room",
+          leaveRoomLoading: false,
+        });
 
         return false;
       }
 
       set((state) => ({
-        rooms: state.rooms.filter((room) => room.id !== data.room.id),
+        rooms: state.rooms.filter(
+          (room) => Number(room.id) !== Number(room_id),
+        ),
         leaveRoomLoading: false,
+        leaveRoomError: null,
       }));
 
       return true;
