@@ -377,11 +377,100 @@ def leaveRoom(data, authorization):
 
         return {
             "message": "Unable to leave this room", 
-            "success": false
+            "success": False
         }
 
     finally: 
         if cursor:
+            cursor.close()
+
+        if connection:
+            connection.close()
+
+def enterRoom(data, authorization):
+    if not authorization or not authorization.startswith("Bearer "):
+        return {
+            "message": "Missing or invalid authorization header",
+            "success": False
+        }
+
+    token = authorization.removeprefix("Bearer ").strip()
+    payload = verify_token(token)
+
+    if not payload:
+        return {
+            "message": "Invalid or expired token",
+            "success": False
+        }
+
+    user_id = payload.get("user_id")
+
+    if not user_id:
+        return {
+            "message": "Invalid payload token",
+            "success": False
+        }
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_connection()
+        cursor = connection.cursor()
+
+        with open("studyRoom/sql/enterRoom/checkMember.sql", "r") as file:
+            sql1 = file.read()
+
+        cursor.execute(sql1, (data.room_id, user_id))
+
+        member = cursor.fetchone()
+
+        if not member:
+            return {
+                "message": "You are not a member of this room",
+                "success": False
+            }
+
+        with open("studyRoom/sql/enterRoom/enterRoom.sql", "r") as file:
+            sql2 = file.read()
+
+        cursor.execute(sql2, (data.room_id, user_id))
+
+        room = cursor.fetchone()
+
+        if not room:
+            return {
+                "message": "Unable to find room",
+                "success": False
+            }
+
+        return {
+            "room": {
+                "id": room[0],
+                "host_id": room[1],
+                "name": room[2],
+                "description": room[3],
+                "invite_code": room[4],
+                "created_at": room[5].isoformat() if room[5] else None
+            },
+
+            "success": True,
+            "message": "Successfully entered room"
+        }
+
+    except Exception as error:
+        print(error)
+
+        if connection:
+            connection.rollback()
+
+        return {
+            "message": "Unable to enter room",
+            "success": False
+        }
+
+    finally:
+        if cursor: 
             cursor.close()
 
         if connection:
