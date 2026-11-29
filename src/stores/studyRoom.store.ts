@@ -16,8 +16,8 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
   joinRoomLoading: false,
   joinRoomError: null,
 
-  leaveRoomLoading: false,
-  leaveRoomError: null,
+  removeRoomLoading: false,
+  removeRoomError: null,
 
   createRoom: async (name, description) => {
     set({ createRoomLoading: true, createRoomError: null });
@@ -221,22 +221,22 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
     }
   },
 
-  leaveRoom: async (room_id) => {
-    set({ leaveRoomError: null, leaveRoomLoading: true });
+  removeRoom: async (room_id) => {
+    set({ removeRoomError: null, removeRoomLoading: true });
 
     const token = localStorage.getItem("token");
 
     if (!token) {
       set({
-        leaveRoomError: "Unable to find user token",
-        leaveRoomLoading: false,
+        removeRoomError: "Unable to find user token",
+        removeRoomLoading: false,
       });
 
       return false;
     }
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/room/leave-room", {
+      const response = await fetch("http://127.0.0.1:8000/room/remove-room", {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
@@ -251,8 +251,8 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
 
       if (!response.ok || !data.success) {
         set({
-          leaveRoomError: data.message || "Unable to leave room",
-          leaveRoomLoading: false,
+          removeRoomError: data.message || "Unable to leave room",
+          removeRoomLoading: false,
         });
 
         return false;
@@ -262,13 +262,16 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
         rooms: state.rooms.filter(
           (room) => Number(room.id) !== Number(room_id),
         ),
-        leaveRoomLoading: false,
-        leaveRoomError: null,
+        removeRoomLoading: false,
+        removeRoomError: null,
       }));
 
       return true;
     } catch (error) {
-      set({ leaveRoomError: "Something went wrong", leaveRoomLoading: false });
+      set({
+        removeRoomError: "Something went wrong",
+        removeRoomLoading: false,
+      });
 
       return false;
     }

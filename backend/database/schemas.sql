@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS study_room_members (
     UNIQUE (room_id, user_id)
 );
 
-CREATE TABLE active_room_users (
+CREATE TABLE IF NOT EXISTS active_room_users (
     id SERIAL PRIMARY KEY,
     room_id INTEGER NOT NULL REFERENCES study_rooms(id) ON DELETE CASCADE,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

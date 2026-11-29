@@ -320,7 +320,7 @@ def joinRoom(data, authorization):
         if connection:
             connection.close()
 
-def leaveRoom(data, authorization):
+def removeRoom(data, authorization):
     if not authorization or not authorization.startswith("Bearer "):
         return {
             "message": "Missing or invalid authorization header",
@@ -351,7 +351,7 @@ def leaveRoom(data, authorization):
         connection = get_connection()
         cursor = connection.cursor()
 
-        with open("studyRoom/sql/leaveRoom.sql", "r") as file:
+        with open("studyRoom/sql/removeRoom.sql", "r") as file:
             sql = file.read()
 
         cursor.execute(sql, (data.room_id, user_id))
@@ -443,6 +443,13 @@ def enterRoom(data, authorization):
                 "message": "Unable to find room",
                 "success": False
             }
+
+        with open("studyRoom/sql/addActiveMember.sql", "r") as file:
+            sql3 = file.read()
+
+        cursor.execute(sql3, (data.room_id, user_id))
+
+        connection.cursor()
 
         return {
             "room": {

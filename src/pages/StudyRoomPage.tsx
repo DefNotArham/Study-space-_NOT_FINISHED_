@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-
 import {
   PlusIcon,
   UsersIcon,
@@ -10,17 +9,11 @@ import {
   CopyIcon,
   Trash2Icon,
 } from "lucide-react";
-
 import Logo from "../components/icons/logo";
-
 import LoFiBackground from "../components/background";
-
 import SidebarContents from "../components/auth/SideBarContents";
-
 import { ChecklistIcon, CloseIcon } from "../components/icons/icons";
-
 import { useStudyRoomStore } from "../stores/studyRoom.store";
-
 import { useAuthStore } from "../stores/auth.store";
 
 const inputClass =
@@ -50,11 +43,8 @@ const StudyRoomsPage = () => {
   // Modal state
 
   const [createOpen, setCreateOpen] = useState(false);
-
   const [joinOpen, setJoinOpen] = useState(false);
-
   const [deleteOpen, setDeleteOpen] = useState(false);
-
   const [selectedRoom, setSelectedRoom] = useState<{
     id: number;
 
@@ -68,15 +58,12 @@ const StudyRoomsPage = () => {
   // Form state
 
   const [roomName, setRoomName] = useState("");
-
   const [description, setDescription] = useState("");
-
   const [inviteCode, setInviteCode] = useState("");
 
   // Study room store and authenticated user
 
   const rooms = useStudyRoomStore((state) => state.rooms);
-
   const user = useAuthStore((state) => state.user);
 
   // Separate rooms created by the current user from rooms they joined.
@@ -84,44 +71,35 @@ const StudyRoomsPage = () => {
   const hostedRooms = rooms.filter(
     (room) => String(room.host_id) === String(user?.id),
   );
-
   const joinedRooms = rooms.filter(
     (room) => String(room.host_id) !== String(user?.id),
   );
 
   const createRoom = useStudyRoomStore((state) => state.createRoom);
-
   const createRoomLoading = useStudyRoomStore(
     (state) => state.createRoomLoading,
   );
-
   const createRoomError = useStudyRoomStore((state) => state.createRoomError);
 
   const loadRoom = useStudyRoomStore((state) => state.loadRoom);
-
   const loadRoomLoading = useStudyRoomStore((state) => state.loadRoomLoading);
-
   const loadRoomError = useStudyRoomStore((state) => state.loadRoomError);
 
   const deleteRoom = useStudyRoomStore((state) => state.deleteRoom);
-
   const deleteRoomLoading = useStudyRoomStore(
     (state) => state.deleteRoomLoading,
   );
-
   const deleteRoomError = useStudyRoomStore((state) => state.deleteRoomError);
 
   const joinRoom = useStudyRoomStore((state) => state.joinRoom);
-
   const joinRoomLoading = useStudyRoomStore((state) => state.joinRoomLoading);
-
   const joinRoomError = useStudyRoomStore((state) => state.joinRoomError);
 
-  const leaveRoom = useStudyRoomStore((state) => state.leaveRoom);
-
-  const leaveRoomLoading = useStudyRoomStore((state) => state.leaveRoomLoading);
-
-  const leaveRoomError = useStudyRoomStore((state) => state.leaveRoomError);
+  const removeRoom = useStudyRoomStore((state) => state.removeRoom);
+  const removeRoomLoading = useStudyRoomStore(
+    (state) => state.removeRoomLoading,
+  );
+  const removeRoomError = useStudyRoomStore((state) => state.removeRoomError);
 
   useEffect(() => {
     void loadRoom();
@@ -199,8 +177,8 @@ const StudyRoomsPage = () => {
     }
   };
 
-  const handleLeaveRoom = async (roomId: number) => {
-    await leaveRoom(roomId);
+  const handleRemoveRoom = async (roomId: number) => {
+    await removeRoom(roomId);
   };
 
   const formatDate = (value: string) => {
@@ -507,9 +485,9 @@ const StudyRoomsPage = () => {
 
             {!loadRoomLoading && !loadRoomError && activeTab === "joined" && (
               <div className="mb-8">
-                {leaveRoomError && (
+                {removeRoomError && (
                   <p role="alert" className="mb-3 text-sm text-red-400">
-                    {leaveRoomError}
+                    {removeRoomError}
                   </p>
                 )}
                 {joinedRooms.length > 0 ? (
@@ -547,12 +525,12 @@ const StudyRoomsPage = () => {
 
                         <button
                           type="button"
-                          onClick={() => void handleLeaveRoom(room.id)}
-                          disabled={leaveRoomLoading}
+                          onClick={() => void handleRemoveRoom(room.id)}
+                          disabled={removeRoomLoading}
                           className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-2.5 text-[13px] font-semibold text-red-400 transition-all duration-200 hover:border-red-500/40 hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           <DoorOpenIcon className="h-4 w-4" />
-                          {leaveRoomLoading ? "Leaving..." : "Leave room"}
+                          {removeRoomLoading ? "Leaving..." : "Leave room"}
                         </button>
                       </Card>
                     ))}
