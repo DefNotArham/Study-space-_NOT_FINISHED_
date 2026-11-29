@@ -69,3 +69,11 @@ CREATE TABLE IF NOT EXISTS study_room_members (
     joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (room_id, user_id)
 );
+
+CREATE TABLE active_room_users (
+    id SERIAL PRIMARY KEY,
+    room_id INTEGER NOT NULL REFERENCES study_rooms(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (room_id, user_id)
+);
