@@ -255,7 +255,7 @@ export default function RoomPage() {
 
                         <div>
                           <p className="text-sm font-medium">
-                            User #{person.user_id}
+                            {person.username}
                           </p>
 
                           {isHost && (

@@ -546,7 +546,8 @@ def loadCurrentRoom(room_id, authorization):
             if row[6] is not None:
                 active_members.append({
                     "user_id": row[6],
-                    "joined_at": row[7].isoformat() if row[7] else None
+                    "joined_at": row[7].isoformat() if row[7] else None,
+                    "username": row[8]
                 })
 
         return {

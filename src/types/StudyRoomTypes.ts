@@ -9,6 +9,7 @@ export type StudyRoom = {
 
 export type ActiveRoomMember = {
   user_id: number;
+  username: string;
   joined_at: string | null;
 };
 
