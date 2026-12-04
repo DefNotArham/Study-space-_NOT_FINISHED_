@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Header, HTTPException
-from .request_schemas import CreateRoomRequest, DeleteRoomRequest, JoinRoomRequest, LeaveRoomRequest, EnterRoomRequest
-from .controllers import createRoom, loadRooms, deleteRoom, joinRoom, removeRoom, enterRoom, loadCurrentRoom
+from .request_schemas import CreateRoomRequest, DeleteRoomRequest, JoinRoomRequest, LeaveRoomRequest, EnterRoomRequest, LeaveCurrentRoomRequest
+from .controllers import createRoom, loadRooms, deleteRoom, joinRoom, removeRoom, enterRoom, loadCurrentRoom, leaveCurrentRoom
 
 router = APIRouter()
 
@@ -37,3 +37,7 @@ def loadCurrentRoom_Route(
     authorization: str | None = Header(default=None)
 ):
     return loadCurrentRoom(room_id, authorization)
+
+@router.post("/leave-current-room")
+def leaveCurrent_route(data: LeaveCurrentRoomRequest, authorization: str | None = Header(default=None)):
+    return leaveCurrentRoom(data, authorization)
