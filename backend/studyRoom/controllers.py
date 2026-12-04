@@ -575,3 +575,70 @@ def loadCurrentRoom(room_id, authorization):
         if connection:
             connection.close()
 
+def leaveCurrentRoom(data, authorization):
+    if not authorization or not authorization.startswith("Bearer "):
+        return {
+            "message": "Missing or invalid authorization header",
+            "success": False
+        }
+
+    token = authorization.removeprefix("Bearer ").strip()
+    payload = verify_token(token)
+
+    if not payload:
+        return {
+            "message": "Invalid or expired token",
+            "success": False
+        }
+
+    user_id = payload.get("user_id")
+
+    if not user_id:
+        return {
+            "message": "Invalid payload token",
+            "success": False
+        }
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_connection()
+        cursor = connection.cursor()
+
+        with open ("studyRoom/sql/leaveCurrentRoom.sql", "r") as file:
+            sql = file.read()
+
+        cursor.execute(sql, (data.room_id, user_id))
+
+        if cursor.rowcount == 0:
+            return {
+                "message": "You are not currently in this room",
+                "success": False
+            }
+
+        connection.commit()
+
+        return {
+            "message": "Successfully left the room",
+            "success": True
+        }
+
+    except Exception as error:
+        print(error)
+
+        if connection:
+            connection.rollback()
+
+        return {
+            "message": "Unable to leave room",
+            "success": False
+        }
+
+    finally:
+        if cursor:
+            cursor.close()
+
+        if connection:
+            connection.close()
+        
