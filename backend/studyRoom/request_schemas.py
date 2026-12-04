@@ -15,3 +15,6 @@ class LeaveRoomRequest(BaseModel):
 
 class EnterRoomRequest(BaseModel):
     room_id: int
+
+class LoadCurrentRoomRequest(BaseModel):
+    room_id: int
