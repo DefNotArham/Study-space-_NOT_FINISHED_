@@ -80,14 +80,14 @@ export default function RoomPage() {
               loadCurrentRoom(Number(roomId));
             }
           }}
-          className="px-4 py-2 rounded-lg bg-[#E3A567] text-[#120C09] font-semibold"
+          className="px-4 py-2 rounded-lg bg-[#E3A567] text-[#120C09] font-semibold cursor-pointer"
         >
           Try again
         </button>
 
         <button
           onClick={() => navigate("/rooms")}
-          className="text-sm text-[#A99B8C] hover:text-white"
+          className="text-sm text-[#A99B8C] hover:text-white cursor-pointer"
         >
           Back to rooms
         </button>
@@ -102,7 +102,7 @@ export default function RoomPage() {
         <div className="flex items-center gap-4">
           <button
             onClick={() => navigate("/rooms")}
-            className="text-[#A99B8C] hover:text-white transition"
+            className="text-[#A99B8C] hover:text-white transition cursor-pointer"
           >
             <ArrowLeft size={20} />
           </button>
@@ -122,11 +122,11 @@ export default function RoomPage() {
             Room active
           </div>
 
-          <button className="p-2 rounded-lg hover:bg-[#2A2019] text-[#A99B8C]">
+          <button className="p-2 rounded-lg hover:bg-[#2A2019] text-[#A99B8C] cursor-pointer">
             <Settings size={19} />
           </button>
 
-          <button className="p-2 rounded-lg hover:bg-[#2A2019] text-[#A99B8C]">
+          <button className="p-2 rounded-lg hover:bg-[#2A2019] text-[#A99B8C] cursor-pointer">
             <MoreVertical size={19} />
           </button>
         </div>
@@ -148,7 +148,7 @@ export default function RoomPage() {
 
             <button
               onClick={handleCopyInvite}
-              className="flex items-center gap-2 text-xs border border-[#3A2C22] bg-[#1D1611] px-3 py-2 rounded-lg hover:bg-[#2A2019]"
+              className="flex items-center gap-2 text-xs border border-[#3A2C22] bg-[#1D1611] px-3 py-2 rounded-lg hover:bg-[#2A2019 cursor-pointer]"
             >
               <Copy size={14} />
               Invite
@@ -174,7 +174,7 @@ export default function RoomPage() {
 
             <button
               onClick={() => setCameraOn(!cameraOn)}
-              className="mt-6 bg-[#E3A567] hover:bg-[#d89550] text-[#120C09] font-semibold px-5 py-2.5 rounded-xl text-sm transition"
+              className="mt-6 bg-[#E3A567] hover:bg-[#d89550] text-[#120C09] font-semibold px-5 py-2.5 rounded-xl text-sm transition cursor-pointer"
             >
               Start studying
             </button>
@@ -188,7 +188,7 @@ export default function RoomPage() {
                 micOn
                   ? "bg-[#E3A567] text-[#120C09]"
                   : "bg-[#2A2019] hover:bg-[#3A2C22]"
-              }`}
+              } cursor-pointer`}
               title="Toggle microphone"
             >
               {micOn ? <Mic size={20} /> : <MicOff size={20} />}
@@ -200,14 +200,14 @@ export default function RoomPage() {
                 cameraOn
                   ? "bg-[#E3A567] text-[#120C09]"
                   : "bg-[#2A2019] hover:bg-[#3A2C22]"
-              }`}
+              } cursor-pointer`}
               title="Toggle camera"
             >
               {cameraOn ? <Video size={20} /> : <VideoOff size={20} />}
             </button>
 
             <button
-              className="h-12 w-12 rounded-xl bg-[#2A2019] hover:bg-[#3A2C22] flex items-center justify-center transition"
+              className="h-12 w-12 rounded-xl bg-[#2A2019] hover:bg-[#3A2C22] flex items-center justify-center transition cursor-pointer"
               title="Share screen"
             >
               <MonitorUp size={20} />
@@ -215,7 +215,7 @@ export default function RoomPage() {
 
             <button
               onClick={handleLeaveRoom}
-              className="h-12 px-5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 flex items-center justify-center gap-2 transition"
+              className="h-12 px-5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 flex items-center justify-center gap-2 transition cursor-pointer"
             >
               <PhoneOff size={19} />
               <span className="text-sm font-medium">Leave</span>
@@ -308,7 +308,7 @@ export default function RoomPage() {
               <button
                 type="submit"
                 disabled={!message.trim()}
-                className="p-2.5 rounded-lg bg-[#E3A567] text-[#120C09] hover:bg-[#d89550] disabled:opacity-40 transition"
+                className="p-2.5 rounded-lg bg-[#E3A567] text-[#120C09] hover:bg-[#d89550] disabled:opacity-40 transition cursor-pointer"
               >
                 <Send size={17} />
               </button>
