@@ -7,31 +7,42 @@ export type StudyRoom = {
   created_at: string;
 };
 
+export type ActiveRoomMember = {
+  user_id: number;
+  joined_at: string | null;
+};
+
 export type StudyRoomStore = {
   rooms: StudyRoom[];
 
+  // Current room
+  currentRoom: StudyRoom | null;
+  activeMembers: ActiveRoomMember[];
+
+  // Loading states
   createRoomLoading: boolean;
-  createRoomError: string | null;
-
   loadRoomLoading: boolean;
-  loadRoomError: string | null;
-
   deleteRoomLoading: boolean;
-  deleteRoomError: string | null;
-
   joinRoomLoading: boolean;
-  joinRoomError: string | null;
-
   removeRoomLoading: boolean;
-  removeRoomError: string | null;
-
   enterRoomLoading: boolean;
-  enterRoomError: string | null;
+  loadCurrentRoomLoading: boolean;
 
+  // Error states
+  createRoomError: string | null;
+  loadRoomError: string | null;
+  deleteRoomError: string | null;
+  joinRoomError: string | null;
+  removeRoomError: string | null;
+  enterRoomError: string | null;
+  loadCurrentRoomError: string | null;
+
+  // Actions
   createRoom: (name: string, description: string | null) => Promise<boolean>;
   loadRoom: () => Promise<boolean>;
-  deleteRoom: (room_id: Number) => Promise<boolean>;
+  deleteRoom: (room_id: number) => Promise<boolean>;
   joinRoom: (invite_code: string) => Promise<boolean>;
   removeRoom: (room_id: number) => Promise<boolean>;
   enterRoom: (roomId: number) => Promise<boolean>;
+  loadCurrentRoom: (roomId: number) => Promise<boolean>;
 };

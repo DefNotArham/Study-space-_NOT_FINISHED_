@@ -3,6 +3,8 @@ import type { StudyRoomStore } from "../types/StudyRoomTypes";
 
 export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
   rooms: [],
+  currentRoom: null,
+  activeMembers: [],
 
   createRoomLoading: false,
   createRoomError: null,
@@ -21,6 +23,9 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
 
   enterRoomError: null,
   enterRoomLoading: false,
+
+  loadCurrentRoomError: null,
+  loadCurrentRoomLoading: false,
 
   createRoom: async (name, description) => {
     set({ createRoomLoading: true, createRoomError: null });
@@ -330,6 +335,69 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
       set({
         enterRoomLoading: false,
         enterRoomError: "Something went wrong while entering the room",
+      });
+
+      return false;
+    }
+  },
+
+  loadCurrentRoom: async (roomId) => {
+    set({
+      loadCurrentRoomLoading: true,
+      loadCurrentRoomError: null,
+    });
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      set({
+        loadCurrentRoomLoading: false,
+        loadCurrentRoomError: "Unable to find user token",
+      });
+
+      return false;
+    }
+
+    try {
+      const response = await fetch(
+        "http://127.0.0.1:8000/room/load-current-room",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            room_id: Number(roomId),
+          }),
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        set({
+          loadCurrentRoomLoading: false,
+          loadCurrentRoomError: data.message || "Failed to load current room",
+        });
+
+        return false;
+      }
+
+      set({
+        currentRoom: data.room,
+        activeMembers: data.active_members,
+        loadCurrentRoomLoading: false,
+        loadCurrentRoomError: null,
+      });
+
+      return true;
+    } catch (error) {
+      console.error("Load current room error:", error);
+
+      set({
+        loadCurrentRoomLoading: false,
+        loadCurrentRoomError: "Something went wrong",
       });
 
       return false;
