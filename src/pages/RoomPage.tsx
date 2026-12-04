@@ -148,7 +148,7 @@ export default function RoomPage() {
 
             <button
               onClick={handleCopyInvite}
-              className="flex items-center gap-2 text-xs border border-[#3A2C22] bg-[#1D1611] px-3 py-2 rounded-lg hover:bg-[#2A2019 cursor-pointer]"
+              className="flex items-center gap-2 text-xs border border-[#3A2C22] bg-[#1D1611] px-3 py-2 rounded-lg hover:bg-[#2A2019] cursor-pointer"
             >
               <Copy size={14} />
               Invite
