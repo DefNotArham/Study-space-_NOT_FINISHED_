@@ -12,3 +12,6 @@ class JoinRoomRequest(BaseModel):
 
 class LeaveRoomRequest(BaseModel):
     room_id: int
+
+class EnterRoomRequest(BaseModel):
+    room_id: int

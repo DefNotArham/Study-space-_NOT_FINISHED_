@@ -444,7 +444,7 @@ def enterRoom(data, authorization):
                 "success": False
             }
 
-        with open("studyRoom/sql/addActiveMember.sql", "r") as file:
+        with open("studyRoom/sql/enterRoom/addActiveMember.sql", "r") as file:
             sql3 = file.read()
 
         cursor.execute(sql3, (data.room_id, user_id))
