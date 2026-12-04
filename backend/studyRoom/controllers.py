@@ -484,7 +484,7 @@ def enterRoom(data, authorization):
             connection.close()
 
 
-def loadCurrentRoom(data, authorization):
+def loadCurrentRoom(room_id, authorization):
     if not authorization or not authorization.startswith("Bearer "):
         return {
             "message": "Missing or invalid authorization header",
@@ -518,7 +518,7 @@ def loadCurrentRoom(data, authorization):
         with open("studyRoom/sql/loadCurrentRoom.sql", "r") as file:
             sql = file.read()
 
-        cursor.execute(sql, (data.room_id, user_id))
+        cursor.execute(sql, (room_id, user_id))
         rows = cursor.fetchall()
 
         if not rows:
@@ -573,3 +573,4 @@ def loadCurrentRoom(data, authorization):
 
         if connection:
             connection.close()
+

@@ -360,16 +360,12 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/room/load-current-room",
+        `http://127.0.0.1:8000/room/load-current-room?room_id=${Number(roomId)}`,
         {
-          method: "POST",
+          method: "GET",
           headers: {
-            "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({
-            room_id: Number(roomId),
-          }),
         },
       );
 

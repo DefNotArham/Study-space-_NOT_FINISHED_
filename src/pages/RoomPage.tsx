@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -17,40 +17,83 @@ import {
   Settings,
 } from "lucide-react";
 
+import { useStudyRoomStore } from "../stores/studyRoom.store";
+import type { ActiveRoomMember } from "../types/StudyRoomTypes";
+
 export default function RoomPage() {
   const { roomId } = useParams<{ roomId: string }>();
   const navigate = useNavigate();
+
+  const {
+    currentRoom,
+    activeMembers,
+    loadCurrentRoom,
+    loadCurrentRoomLoading,
+    loadCurrentRoomError,
+  } = useStudyRoomStore();
 
   const [micOn, setMicOn] = useState(false);
   const [cameraOn, setCameraOn] = useState(false);
   const [message, setMessage] = useState("");
 
-  // Temporary example data
-  const participants = [
-    { id: 1, name: "You", initials: "Y", host: true },
-    { id: 2, name: "Alex", initials: "A", host: false },
-    { id: 3, name: "Sam", initials: "S", host: false },
-  ];
-
-  const messages = [
-    {
-      id: 1,
-      name: "Alex",
-      text: "What topic are we studying today?",
-      time: "10:30",
-    },
-    { id: 2, name: "You", text: "I'm working on calculus.", time: "10:31" },
-    {
-      id: 3,
-      name: "Sam",
-      text: "I'll join you guys in a minute.",
-      time: "10:32",
-    },
-  ];
+  // Load room information when the page opens.
+  useEffect(() => {
+    if (roomId) {
+      loadCurrentRoom(Number(roomId));
+    }
+  }, [roomId, loadCurrentRoom]);
 
   const handleLeaveRoom = () => {
-    navigate("/study-rooms");
+    navigate("/rooms");
   };
+
+  const handleCopyInvite = async () => {
+    if (!currentRoom?.invite_code) return;
+
+    try {
+      await navigator.clipboard.writeText(currentRoom.invite_code);
+    } catch (error) {
+      console.error("Failed to copy invite code:", error);
+    }
+  };
+
+  // Loading state
+  if (loadCurrentRoomLoading) {
+    return (
+      <div className="min-h-screen bg-[#120C09] text-[#F3E9DC] flex items-center justify-center">
+        <p className="text-[#A99B8C]">Loading study room...</p>
+      </div>
+    );
+  }
+
+  // Error state
+  if (loadCurrentRoomError || !currentRoom) {
+    return (
+      <div className="min-h-screen bg-[#120C09] text-[#F3E9DC] flex flex-col items-center justify-center gap-4 p-5">
+        <p className="text-red-400 text-center">
+          {loadCurrentRoomError || "Unable to load study room"}
+        </p>
+
+        <button
+          onClick={() => {
+            if (roomId) {
+              loadCurrentRoom(Number(roomId));
+            }
+          }}
+          className="px-4 py-2 rounded-lg bg-[#E3A567] text-[#120C09] font-semibold"
+        >
+          Try again
+        </button>
+
+        <button
+          onClick={() => navigate("/rooms")}
+          className="text-sm text-[#A99B8C] hover:text-white"
+        >
+          Back to rooms
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#120C09] text-[#F3E9DC] flex flex-col">
@@ -58,15 +101,18 @@ export default function RoomPage() {
       <header className="h-16 border-b border-[#3A2C22] px-5 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <button
-            onClick={() => navigate("/study-rooms")}
+            onClick={() => navigate("/rooms")}
             className="text-[#A99B8C] hover:text-white transition"
           >
             <ArrowLeft size={20} />
           </button>
 
           <div>
-            <h1 className="font-semibold text-sm sm:text-base">Study Space</h1>
-            <p className="text-xs text-[#A99B8C]">Room #{roomId}</p>
+            <h1 className="font-semibold text-sm sm:text-base">
+              {currentRoom.name}
+            </h1>
+
+            <p className="text-xs text-[#A99B8C]">Room #{currentRoom.id}</p>
           </div>
         </div>
 
@@ -93,13 +139,17 @@ export default function RoomPage() {
           {/* Room Information */}
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold">Study Room</h2>
+              <h2 className="text-lg font-semibold">{currentRoom.name}</h2>
+
               <p className="text-xs text-[#A99B8C] mt-1">
-                Focus together. Learn together.
+                {currentRoom.description || "Focus together. Learn together."}
               </p>
             </div>
 
-            <button className="flex items-center gap-2 text-xs border border-[#3A2C22] bg-[#1D1611] px-3 py-2 rounded-lg hover:bg-[#2A2019]">
+            <button
+              onClick={handleCopyInvite}
+              className="flex items-center gap-2 text-xs border border-[#3A2C22] bg-[#1D1611] px-3 py-2 rounded-lg hover:bg-[#2A2019]"
+            >
               <Copy size={14} />
               Invite
             </button>
@@ -109,7 +159,7 @@ export default function RoomPage() {
           <div className="flex-1 min-h-[350px] rounded-2xl border border-[#3A2C22] bg-[#1D1611] flex flex-col items-center justify-center relative overflow-hidden">
             <div className="absolute top-4 left-4 flex items-center gap-2 text-xs text-[#A99B8C]">
               <Users size={15} />
-              {participants.length} participants
+              {activeMembers.length} participants
             </div>
 
             <div className="h-20 w-20 rounded-2xl bg-[#2A2019] flex items-center justify-center mb-5">
@@ -184,32 +234,47 @@ export default function RoomPage() {
               </div>
 
               <span className="text-xs text-[#A99B8C]">
-                {participants.length} online
+                {activeMembers.length} online
               </span>
             </div>
 
             <div className="space-y-3">
-              {participants.map((person) => (
-                <div
-                  key={person.id}
-                  className="flex items-center justify-between"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-full bg-[#3A2C22] flex items-center justify-center text-sm font-semibold text-[#E3A567]">
-                      {person.initials}
-                    </div>
+              {activeMembers.length > 0 ? (
+                activeMembers.map((person: ActiveRoomMember) => {
+                  const isHost = person.user_id === currentRoom.host_id;
 
-                    <div>
-                      <p className="text-sm font-medium">{person.name}</p>
-                      {person.host && (
-                        <p className="text-[11px] text-[#A99B8C]">Room host</p>
-                      )}
-                    </div>
-                  </div>
+                  return (
+                    <div
+                      key={person.user_id}
+                      className="flex items-center justify-between"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="h-9 w-9 rounded-full bg-[#3A2C22] flex items-center justify-center text-sm font-semibold text-[#E3A567]">
+                          {isHost ? "H" : "U"}
+                        </div>
 
-                  <span className="h-2 w-2 rounded-full bg-green-400" />
-                </div>
-              ))}
+                        <div>
+                          <p className="text-sm font-medium">
+                            User #{person.user_id}
+                          </p>
+
+                          {isHost && (
+                            <p className="text-[11px] text-[#A99B8C]">
+                              Room host
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <span className="h-2 w-2 rounded-full bg-green-400" />
+                    </div>
+                  );
+                })
+              ) : (
+                <p className="text-sm text-[#A99B8C]">
+                  Nobody is currently in this room.
+                </p>
+              )}
             </div>
           </div>
 
@@ -220,23 +285,10 @@ export default function RoomPage() {
               <h3 className="font-semibold text-sm">Room Chat</h3>
             </div>
 
-            <div className="flex-1 p-4 space-y-4 overflow-y-auto">
-              {messages.map((msg) => (
-                <div key={msg.id}>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-semibold text-[#E3A567]">
-                      {msg.name}
-                    </span>
-                    <span className="text-[10px] text-[#76685C]">
-                      {msg.time}
-                    </span>
-                  </div>
-
-                  <p className="text-sm text-[#D4C7B8] leading-relaxed">
-                    {msg.text}
-                  </p>
-                </div>
-              ))}
+            <div className="flex-1 p-4 flex items-center justify-center">
+              <p className="text-sm text-[#76685C]">
+                Room chat is coming soon.
+              </p>
             </div>
 
             <form

@@ -119,7 +119,7 @@ export default function App() {
         />
 
         <Route
-          path="/room/:id"
+          path="/room/:roomId"
           element={
             <ProtectedRoute>
               <RoomPage />
