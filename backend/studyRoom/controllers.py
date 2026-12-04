@@ -449,7 +449,7 @@ def enterRoom(data, authorization):
 
         cursor.execute(sql3, (data.room_id, user_id))
 
-        connection.cursor()
+        connection.commit()
 
         return {
             "room": {

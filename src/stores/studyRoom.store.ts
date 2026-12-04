@@ -19,6 +19,9 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
   removeRoomLoading: false,
   removeRoomError: null,
 
+  enterTaskError: null,
+  enterTaskLoading: false,
+
   createRoom: async (name, description) => {
     set({ createRoomLoading: true, createRoomError: null });
 
@@ -271,6 +274,62 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
       set({
         removeRoomError: "Something went wrong",
         removeRoomLoading: false,
+      });
+
+      return false;
+    }
+  },
+
+  enterRoom: async (roomId) => {
+    set({
+      enterTaskLoading: true,
+      enterTaskError: null,
+    });
+
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        set({
+          enterTaskLoading: false,
+          enterTaskError: "Authentication token not found",
+        });
+        return false;
+      }
+
+      const response = await fetch("http://127.0.0.1:8000/room/enter-room", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          room_id: Number(roomId),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        set({
+          enterTaskLoading: false,
+          enterTaskError: data.message || "Failed to enter room",
+        });
+        return false;
+      }
+
+      set({
+        enterTaskLoading: false,
+        enterTaskError: null,
+      });
+
+      return true;
+    } catch (error) {
+      console.error("Enter room error:", error);
+
+      set({
+        enterTaskLoading: false,
+        enterTaskError: "Something went wrong while entering the room",
       });
 
       return false;

@@ -9,12 +9,14 @@ const useTaskStore = create<TaskStore>((set) => ({
   fetchTasksError: null,
   deleteTaskError: null,
   editTaskError: null,
+  enterTaskError: null,
 
   // Loadings
   fetchTasksLoading: false,
   createTaskLoading: false,
   deleteTaskLoading: false,
   editTaskLoading: false,
+  enterTaskLoading: false,
 
   fetchTasks: async () => {
     set({ fetchTasksLoading: true, fetchTasksError: null });
