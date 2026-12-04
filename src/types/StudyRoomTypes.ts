@@ -25,13 +25,13 @@ export type StudyRoomStore = {
   removeRoomLoading: boolean;
   removeRoomError: string | null;
 
-  enterTaskLoading: boolean;
-  enterTaskError: string | null;
+  enterRoomLoading: boolean;
+  enterRoomError: string | null;
 
   createRoom: (name: string, description: string | null) => Promise<boolean>;
   loadRoom: () => Promise<boolean>;
   deleteRoom: (room_id: Number) => Promise<boolean>;
   joinRoom: (invite_code: string) => Promise<boolean>;
   removeRoom: (room_id: number) => Promise<boolean>;
-  enterRoom: (roomId: number | string) => Promise<boolean>;
+  enterRoom: (roomId: number) => Promise<boolean>;
 };

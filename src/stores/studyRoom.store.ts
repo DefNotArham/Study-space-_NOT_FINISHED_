@@ -19,8 +19,8 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
   removeRoomLoading: false,
   removeRoomError: null,
 
-  enterTaskError: null,
-  enterTaskLoading: false,
+  enterRoomError: null,
+  enterRoomLoading: false,
 
   createRoom: async (name, description) => {
     set({ createRoomLoading: true, createRoomError: null });
@@ -282,8 +282,8 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
 
   enterRoom: async (roomId) => {
     set({
-      enterTaskLoading: true,
-      enterTaskError: null,
+      enterRoomLoading: true,
+      enterRoomError: null,
     });
 
     try {
@@ -291,8 +291,8 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
 
       if (!token) {
         set({
-          enterTaskLoading: false,
-          enterTaskError: "Authentication token not found",
+          enterRoomLoading: false,
+          enterRoomError: "Authentication token not found",
         });
         return false;
       }
@@ -312,15 +312,15 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
 
       if (!response.ok || !data.success) {
         set({
-          enterTaskLoading: false,
-          enterTaskError: data.message || "Failed to enter room",
+          enterRoomLoading: false,
+          enterRoomError: data.message || "Failed to enter room",
         });
         return false;
       }
 
       set({
-        enterTaskLoading: false,
-        enterTaskError: null,
+        enterRoomLoading: false,
+        enterRoomError: null,
       });
 
       return true;
@@ -328,8 +328,8 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
       console.error("Enter room error:", error);
 
       set({
-        enterTaskLoading: false,
-        enterTaskError: "Something went wrong while entering the room",
+        enterRoomLoading: false,
+        enterRoomError: "Something went wrong while entering the room",
       });
 
       return false;

@@ -15,6 +15,7 @@ import SidebarContents from "../components/auth/SideBarContents";
 import { ChecklistIcon, CloseIcon } from "../components/icons/icons";
 import { useStudyRoomStore } from "../stores/studyRoom.store";
 import { useAuthStore } from "../stores/auth.store";
+import { useNavigate } from "react-router-dom";
 
 const inputClass =
   "w-full rounded-xl border border-[#3A2C22] bg-[#1B140F] px-3.5 py-2.5 text-[14px] text-[#F3E9DC] placeholder-[#6B5D50] outline-none transition-colors duration-200 focus:border-[#E3A567]/60 focus:ring-2 focus:ring-[#E3A567]/15";
@@ -38,6 +39,8 @@ function Card({
 }
 
 const StudyRoomsPage = () => {
+  const navigate = useNavigate();
+
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   // Modal state
@@ -100,6 +103,10 @@ const StudyRoomsPage = () => {
     (state) => state.removeRoomLoading,
   );
   const removeRoomError = useStudyRoomStore((state) => state.removeRoomError);
+
+  const enterRoom = useStudyRoomStore((state) => state.enterRoom);
+  const enterRoomError = useStudyRoomStore((state) => state.enterRoomError);
+  const enterRoomLoading = useStudyRoomStore((state) => state.enterRoomLoading);
 
   useEffect(() => {
     void loadRoom();
@@ -193,6 +200,16 @@ const StudyRoomsPage = () => {
 
       year: "numeric",
     });
+  };
+
+  const handleEnterRoom = async (roomId: number) => {
+    const success = await enterRoom(roomId);
+
+    if (success) {
+      navigate(`/room/${roomId}`);
+    } else {
+      navigate("/room/error-page");
+    }
   };
 
   return (
@@ -439,7 +456,9 @@ const StudyRoomsPage = () => {
 
                         <button
                           type="button"
-                          onClick={() => {}}
+                          onClick={() => {
+                            handleEnterRoom(room.id);
+                          }}
                           className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E3A567]/25 bg-gradient-to-b from-[#3A291D] to-[#2A1D14] px-4 py-2.5 text-[13px] font-semibold text-[#E8B679] transition-all duration-200 hover:border-[#E3A567]/50 hover:from-[#493321] hover:to-[#352317] hover:text-[#F3E9DC] active:scale-[0.99]"
                         >
                           <DoorOpenIcon className="h-4 w-4" />

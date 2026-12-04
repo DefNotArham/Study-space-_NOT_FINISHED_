@@ -14,6 +14,8 @@ import KanbanPage from "./pages/KanbanPage";
 import PomodoroPage from "./pages/PomodoroPage";
 import JournalPage from "./pages/JournalPage";
 import StudyRoomsPage from "./pages/StudyRoomPage";
+import RoomErrorPage from "./pages/Error/RoomErrorPage";
+import RoomPage from "./pages/RoomPage";
 
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import PublicRoute from "./components/auth/PublicRoute";
@@ -112,6 +114,24 @@ export default function App() {
           element={
             <ProtectedRoute>
               <StudyRoomsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/room/:id"
+          element={
+            <ProtectedRoute>
+              <RoomPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/room/error-page"
+          element={
+            <ProtectedRoute>
+              <RoomErrorPage />
             </ProtectedRoute>
           }
         />
