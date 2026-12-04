@@ -483,6 +483,7 @@ def enterRoom(data, authorization):
         if connection:
             connection.close()
 
+
 def loadCurrentRoom(data, authorization):
     if not authorization or not authorization.startswith("Bearer "):
         return {
@@ -518,26 +519,41 @@ def loadCurrentRoom(data, authorization):
             sql = file.read()
 
         cursor.execute(sql, (data.room_id, user_id))
+        rows = cursor.fetchall()
 
-        room = cursor.fetchone()
-
-        if not room:
+        if not rows:
             return {
                 "message": "Room not found or you are not a member",
                 "success": False
             }
 
+        # Room details are the same in every row.
+        first_row = rows[0]
+
+        room = {
+            "id": first_row[0],
+            "host_id": first_row[1],
+            "name": first_row[2],
+            "description": first_row[3],
+            "invite_code": first_row[4],
+            "created_at": first_row[5].isoformat() if first_row[5] else None
+        }
+
+        # Collect all active members.
+        active_members = []
+
+        for row in rows:
+            if row[6] is not None:
+                active_members.append({
+                    "user_id": row[6],
+                    "joined_at": row[7].isoformat() if row[7] else None
+                })
+
         return {
             "message": "Current room loaded successfully",
             "success": True,
-            "room": {
-                "id": room[0],
-                "host_id": room[1],
-                "name": room[2],
-                "description": room[3],
-                "invite_code": room[4],
-                "created_at": room[5].isoformat() if room[5] else None
-            }
+            "room": room,
+            "active_members": active_members
         }
 
     except Exception as error:
