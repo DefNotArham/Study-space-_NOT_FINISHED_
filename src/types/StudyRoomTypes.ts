@@ -28,6 +28,7 @@ export type StudyRoomStore = {
   removeRoomLoading: boolean;
   enterRoomLoading: boolean;
   loadCurrentRoomLoading: boolean;
+  leaveCurrentRoomLoading: boolean;
 
   // Error states
   createRoomError: string | null;
@@ -37,6 +38,7 @@ export type StudyRoomStore = {
   removeRoomError: string | null;
   enterRoomError: string | null;
   loadCurrentRoomError: string | null;
+  leaveCurrentRoomError: string | null;
 
   // Actions
   createRoom: (name: string, description: string | null) => Promise<boolean>;
@@ -46,4 +48,5 @@ export type StudyRoomStore = {
   removeRoom: (room_id: number) => Promise<boolean>;
   enterRoom: (roomId: number) => Promise<boolean>;
   loadCurrentRoom: (roomId: number) => Promise<boolean>;
+  leaveCurrentRoom: (roomId: number) => Promise<boolean>;
 };

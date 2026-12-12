@@ -27,6 +27,9 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
   loadCurrentRoomError: null,
   loadCurrentRoomLoading: false,
 
+  leaveCurrentRoomError: null,
+  leaveCurrentRoomLoading: false,
+
   createRoom: async (name, description) => {
     set({ createRoomLoading: true, createRoomError: null });
 
@@ -394,6 +397,69 @@ export const useStudyRoomStore = create<StudyRoomStore>((set) => ({
       set({
         loadCurrentRoomLoading: false,
         loadCurrentRoomError: "Something went wrong",
+      });
+
+      return false;
+    }
+  },
+
+  leaveCurrentRoom: async (roomId) => {
+    set({
+      leaveCurrentRoomLoading: true,
+      leaveCurrentRoomError: null,
+    });
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      set({
+        leaveCurrentRoomLoading: false,
+        leaveCurrentRoomError: "Unable to find user token",
+      });
+
+      return false;
+    }
+
+    try {
+      const response = await fetch(
+        "http://127.0.0.1:8000/room/leave-current-room",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            room_id: Number(roomId),
+          }),
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        set({
+          leaveCurrentRoomLoading: false,
+          leaveCurrentRoomError: data.message || "Failed to leave room",
+        });
+
+        return false;
+      }
+
+      set({
+        leaveCurrentRoomLoading: false,
+        leaveCurrentRoomError: null,
+        activeMembers: [],
+        currentRoom: null,
+      });
+
+      return true;
+    } catch (error) {
+      console.error("Leave current room error:", error);
+
+      set({
+        leaveCurrentRoomLoading: false,
+        leaveCurrentRoomError: "Something went wrong",
       });
 
       return false;
