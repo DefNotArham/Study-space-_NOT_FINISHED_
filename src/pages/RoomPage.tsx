@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+
 import {
   ArrowLeft,
   Users,
@@ -10,11 +11,10 @@ import {
   VideoOff,
   MonitorUp,
   PhoneOff,
-  Send,
   Copy,
-  MoreVertical,
   BookOpen,
   Settings,
+  MoreVertical,
 } from "lucide-react";
 
 import { useStudyRoomStore } from "../stores/studyRoom.store";
@@ -27,14 +27,18 @@ export default function RoomPage() {
   const {
     currentRoom,
     activeMembers,
+
     loadCurrentRoom,
     loadCurrentRoomLoading,
     loadCurrentRoomError,
+
+    leaveCurrentRoom,
+    leaveCurrentRoomLoading,
+    leaveCurrentRoomError,
   } = useStudyRoomStore();
 
   const [micOn, setMicOn] = useState(false);
   const [cameraOn, setCameraOn] = useState(false);
-  const [message, setMessage] = useState("");
 
   // Load room information when the page opens.
   useEffect(() => {
@@ -43,10 +47,18 @@ export default function RoomPage() {
     }
   }, [roomId, loadCurrentRoom]);
 
-  const handleLeaveRoom = () => {
-    navigate("/rooms");
+  // Leave the room and return to the rooms page.
+  const handleLeaveRoom = async () => {
+    if (!roomId || leaveCurrentRoomLoading) return;
+
+    const success = await leaveCurrentRoom(Number(roomId));
+
+    if (success) {
+      navigate("/rooms");
+    }
   };
 
+  // Copy the room invite code.
   const handleCopyInvite = async () => {
     if (!currentRoom?.invite_code) return;
 
@@ -57,7 +69,7 @@ export default function RoomPage() {
     }
   };
 
-  // Loading state
+  // Loading state.
   if (loadCurrentRoomLoading) {
     return (
       <div className="min-h-screen bg-[#120C09] text-[#F3E9DC] flex items-center justify-center">
@@ -66,13 +78,19 @@ export default function RoomPage() {
     );
   }
 
-  // Error state
+  // Error state.
   if (loadCurrentRoomError || !currentRoom) {
     return (
       <div className="min-h-screen bg-[#120C09] text-[#F3E9DC] flex flex-col items-center justify-center gap-4 p-5">
         <p className="text-red-400 text-center">
           {loadCurrentRoomError || "Unable to load study room"}
         </p>
+
+        {leaveCurrentRoomError && (
+          <p className="text-red-400 text-sm text-center">
+            {leaveCurrentRoomError}
+          </p>
+        )}
 
         <button
           onClick={() => {
@@ -86,10 +104,11 @@ export default function RoomPage() {
         </button>
 
         <button
-          onClick={() => navigate("/rooms")}
-          className="text-sm text-[#A99B8C] hover:text-white cursor-pointer"
+          onClick={handleLeaveRoom}
+          disabled={leaveCurrentRoomLoading}
+          className="text-sm text-[#A99B8C] hover:text-white cursor-pointer disabled:opacity-50"
         >
-          Back to rooms
+          {leaveCurrentRoomLoading ? "Leaving..." : "Back to rooms"}
         </button>
       </div>
     );
@@ -101,8 +120,10 @@ export default function RoomPage() {
       <header className="h-16 border-b border-[#3A2C22] px-5 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <button
-            onClick={() => navigate("/rooms")}
-            className="text-[#A99B8C] hover:text-white transition cursor-pointer"
+            onClick={handleLeaveRoom}
+            disabled={leaveCurrentRoomLoading}
+            className="text-[#A99B8C] hover:text-white transition cursor-pointer disabled:opacity-50"
+            title="Leave room"
           >
             <ArrowLeft size={20} />
           </button>
@@ -155,7 +176,7 @@ export default function RoomPage() {
             </button>
           </div>
 
-          {/* Main Call Area */}
+          {/* Main Study Area */}
           <div className="flex-1 min-h-[350px] rounded-2xl border border-[#3A2C22] bg-[#1D1611] flex flex-col items-center justify-center relative overflow-hidden">
             <div className="absolute top-4 left-4 flex items-center gap-2 text-xs text-[#A99B8C]">
               <Users size={15} />
@@ -169,19 +190,13 @@ export default function RoomPage() {
             <h3 className="text-xl font-semibold">Your study space</h3>
 
             <p className="text-sm text-[#A99B8C] mt-2 text-center px-5">
-              Join a call or start sharing your screen to study together.
+              Your study room is ready. Study together with other participants.
             </p>
-
-            <button
-              onClick={() => setCameraOn(!cameraOn)}
-              className="mt-6 bg-[#E3A567] hover:bg-[#d89550] text-[#120C09] font-semibold px-5 py-2.5 rounded-xl text-sm transition cursor-pointer"
-            >
-              Start studying
-            </button>
           </div>
 
           {/* Call Controls */}
           <div className="flex items-center justify-center gap-3 py-2 flex-wrap">
+            {/* Microphone */}
             <button
               onClick={() => setMicOn(!micOn)}
               className={`h-12 w-12 rounded-xl flex items-center justify-center transition ${
@@ -194,6 +209,7 @@ export default function RoomPage() {
               {micOn ? <Mic size={20} /> : <MicOff size={20} />}
             </button>
 
+            {/* Camera */}
             <button
               onClick={() => setCameraOn(!cameraOn)}
               className={`h-12 w-12 rounded-xl flex items-center justify-center transition ${
@@ -206,6 +222,7 @@ export default function RoomPage() {
               {cameraOn ? <Video size={20} /> : <VideoOff size={20} />}
             </button>
 
+            {/* Screen Sharing */}
             <button
               className="h-12 w-12 rounded-xl bg-[#2A2019] hover:bg-[#3A2C22] flex items-center justify-center transition cursor-pointer"
               title="Share screen"
@@ -213,14 +230,26 @@ export default function RoomPage() {
               <MonitorUp size={20} />
             </button>
 
+            {/* Leave Room */}
             <button
               onClick={handleLeaveRoom}
-              className="h-12 px-5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 flex items-center justify-center gap-2 transition cursor-pointer"
+              disabled={leaveCurrentRoomLoading}
+              className="h-12 px-5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50"
             >
               <PhoneOff size={19} />
-              <span className="text-sm font-medium">Leave</span>
+
+              <span className="text-sm font-medium">
+                {leaveCurrentRoomLoading ? "Leaving..." : "Leave"}
+              </span>
             </button>
           </div>
+
+          {/* Leave Error */}
+          {leaveCurrentRoomError && (
+            <p className="text-sm text-red-400 text-center">
+              {leaveCurrentRoomError}
+            </p>
+          )}
         </section>
 
         {/* Right Sidebar */}
@@ -278,7 +307,7 @@ export default function RoomPage() {
             </div>
           </div>
 
-          {/* Chat */}
+          {/* Room Chat */}
           <div className="flex-1 min-h-[350px] rounded-2xl border border-[#3A2C22] bg-[#1D1611] flex flex-col overflow-hidden">
             <div className="p-4 border-b border-[#3A2C22] flex items-center gap-2">
               <MessageCircle size={17} className="text-[#E3A567]" />
@@ -286,33 +315,10 @@ export default function RoomPage() {
             </div>
 
             <div className="flex-1 p-4 flex items-center justify-center">
-              <p className="text-sm text-[#76685C]">
+              <p className="text-sm text-[#76685C] text-center">
                 Room chat is coming soon.
               </p>
             </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setMessage("");
-              }}
-              className="p-3 border-t border-[#3A2C22] flex items-center gap-2"
-            >
-              <input
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Send a message..."
-                className="flex-1 min-w-0 bg-[#120C09] border border-[#3A2C22] rounded-lg px-3 py-2.5 text-sm outline-none focus:border-[#E3A567] placeholder:text-[#76685C]"
-              />
-
-              <button
-                type="submit"
-                disabled={!message.trim()}
-                className="p-2.5 rounded-lg bg-[#E3A567] text-[#120C09] hover:bg-[#d89550] disabled:opacity-40 transition cursor-pointer"
-              >
-                <Send size={17} />
-              </button>
-            </form>
           </div>
         </aside>
       </main>

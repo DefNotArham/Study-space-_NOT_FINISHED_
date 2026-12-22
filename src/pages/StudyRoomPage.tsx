@@ -207,8 +207,6 @@ const StudyRoomsPage = () => {
 
     if (success) {
       navigate(`/room/${roomId}`);
-    } else {
-      navigate("/room/error-page");
     }
   };
 
@@ -492,6 +490,12 @@ const StudyRoomsPage = () => {
                   </Card>
                 )}
 
+                {enterRoomError && (
+                  <p role="alert" className="mb-3 text-sm text-red-400">
+                    {enterRoomError}
+                  </p>
+                )}
+
                 {deleteRoomError && (
                   <p role="alert" className="mt-3 text-sm text-red-400">
                     {deleteRoomError}
@@ -535,7 +539,8 @@ const StudyRoomsPage = () => {
 
                         <button
                           type="button"
-                          onClick={() => {}}
+                          onClick={() => void handleEnterRoom(room.id)}
+                          disabled={enterRoomLoading}
                           className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E3A567]/25 bg-gradient-to-b from-[#3A291D] to-[#2A1D14] px-4 py-2.5 text-[13px] font-semibold text-[#E8B679] transition-all duration-200 hover:border-[#E3A567]/50 hover:from-[#493321] hover:to-[#352317] hover:text-[#F3E9DC] active:scale-[0.99]"
                         >
                           <DoorOpenIcon className="h-4 w-4" />
