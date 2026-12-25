@@ -1,0 +1,14 @@
+from fastapi import WebSocket
+
+class ConnectionManager: 
+    def __init__(self): 
+        self.active_connections = {} 
+
+    async def connect(self, ws: WebSocket, room_id): 
+        await ws.accept()
+
+        if room_id not in self.active_connections: 
+            self.active_connections[room_id] = set()
+            self.active_connections[room_id].add(ws) 
+
+    
