@@ -11,4 +11,9 @@ class ConnectionManager:
             self.active_connections[room_id] = set()
             self.active_connections[room_id].add(ws) 
 
-    
+    def disconnect(self, ws: WebSocket, room_id):
+        if room_id in self.active_connections:
+            self.active_connections[room_id].remove(ws)
+
+            if not self.active_connections[room_id]:
+                del self.active_connections[room_id]
