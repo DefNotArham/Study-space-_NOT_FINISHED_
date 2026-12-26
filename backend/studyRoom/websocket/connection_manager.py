@@ -6,7 +6,6 @@ class ConnectionManager:
 
     async def connect(self, ws: WebSocket, room_id):
         await ws.accept()
-
         if room_id not in self.active_connections:
             self.active_connections[room_id] = set()
             self.active_connections[room_id].add(ws)
@@ -20,9 +19,9 @@ class ConnectionManager:
 
     async def broadcast(self, room_id, message):
         if room_id in self.active_connections:
-            for connection in list(self.active_connections[room_id]):
-                try:
-                    await connection.send_json(message)
-                except Exception as e:
-                    print("Unable to send message", e)
-                    self.disconnect(connection, room_id)
+                for connection in list(self.active_connections[room_id]):
+                    try:
+                        await connection.send_json(message)
+                    except Exception as e:
+                        print(e)
+                        self.disconnect(connection, room_id)
